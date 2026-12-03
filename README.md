@@ -6,7 +6,7 @@ Site para organizar o Natal das 4 famílias: quem traz o quê, pijamas a combina
 
 | Ficheiro | O que é |
 | --- | --- |
-| `index.html` | Página partilhada da família: bebidas, sobremesas, pijamas, jogos, filmes e extras, tamanhos dos pijamas e gestão (só para a Bianca). Os dados ficam guardados no Claude. |
+| `index.html` | Página partilhada da família: ementa, sobremesas, bebidas, pijamas, presentes, jogos, filmes, casa e tarefas, extras, tamanhos dos pijamas, contas e gestão (só para a Bianca). Os dados ficam guardados no Claude. |
 | `guia-filipa.html` | Guia de uma página (A4 horizontal) com tudo o que é preciso organizar. Abre no browser e imprime ou guarda em PDF. |
 
 ## Notas
