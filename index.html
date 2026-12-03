@@ -11,7 +11,8 @@
    IDEA: as etiquetas de presente penduradas na árvore — cada contributo é uma etiqueta
    PICTURE: o quadro de categorias, com uma grinalda de bolas no topo
    COLOUR and TYPE: verde-pinheiro dominante, neve, vermelho-cranberry; DM Serif Display + Nunito Sans
-   LAYOUT: faixa verde com título e evento, famílias, quadro de 6 categorias, tamanhos, gestão */
+   LAYOUT: faixa verde com título e evento, famílias, quadro de 9 categorias, tamanhos, contas, gestão
+   DADOS: numa folha do Google (google/Codigo.gs); o endereço está em config.js */
 :root{color-scheme:light dark;
 --bg:light-dark(#f6f8f6,#0c1c16);--card:light-dark(#fff,#132a21);--ink:light-dark(#14251e,#e9f1ec);--mute:light-dark(#5b6d65,#9db3a8);
 --pine:#0f3b2e;--pine2:light-dark(#e3eee8,#1a382c);--red:light-dark(#b3202c,#ec5b64);--gold:#d6a23a;--line:light-dark(#dbe4df,#24453a)}
@@ -78,7 +79,9 @@ dialog form{display:flex;flex-direction:column;gap:12px}
 .warn{color:var(--red);font-weight:700;font-size:14px;min-height:1em}
 .dl{display:flex;gap:8px;justify-content:flex-end}
 @media(prefers-reduced-motion:no-preference){.orn{animation:sw 4s ease-in-out infinite alternate;transform-origin:top center}.orn:nth-child(2n){animation-delay:-2s}@keyframes sw{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}}
+.foot{text-align:center;padding-top:0}.foot button{background:transparent;color:var(--mute);font-weight:600;min-height:36px}
 </style>
+<script src="config.js"></script>
 </head>
 <body>
 <header>
@@ -155,11 +158,13 @@ dialog form{display:flex;flex-direction:column;gap:12px}
     <label>O quê?<input id="d_x" maxlength="80" required placeholder="ex.: Bolo-rei"></label>
     <div class="warn" id="dw"></div>
     <label>Família<select id="d_f" required></select></label>
+    <label>O teu nome (opcional)<input id="d_w" maxlength="40" placeholder="ex.: Filipa"></label>
     <label>Quantidade (opcional)<input id="d_q" maxlength="30" placeholder="ex.: 2 garrafas"></label>
     <label>Nota ou link (opcional)<input id="d_n" maxlength="200" placeholder="ex.: link da loja, sem glúten…"></label>
     <div class="dl"><button type="button" id="dc">Cancelar</button><button class="p" id="ds">Guardar</button></div>
   </form>
 </dialog>
+<footer class="band wrap foot"><button type="button" id="gbtn">Gestão</button></footer>
 <div class="status" id="st" role="status"></div>
 
 <script>
@@ -178,7 +183,11 @@ const COLS=['#b3202c','#1f8a57','#d6a23a','#3b6fb6','#8a4fb0','#d2691e'];
 const SIZES=['2 anos','4 anos','6 anos','8 anos','10 anos','12 anos','14 anos','XS','S','M','L','XL','XXL','XXXL'];
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let db=null,user=null,me=null,owner=false,canW=true,editId=null;
+const API=String(window.NATAL_API||'').trim();
+let me='',senha='',quem='',owner=false,canW=!!API,editId=null;
+const keep=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
+try{me=localStorage.getItem('natal-id')||'';senha=localStorage.getItem('natal-senha')||'';quem=localStorage.getItem('natal-nome')||''}catch(e){}
+if(!me){me='u'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);keep('natal-id',me)}
 const S={ev:{},fams:[],itens:[],pes:[],desp:[]};
 const eur=n=>n.toLocaleString('pt-PT',{style:'currency',currency:'EUR'});
 let myFam='';try{myFam=localStorage.getItem('natal-fam')||''}catch(e){}
@@ -219,23 +228,17 @@ function renderBoard(){
   return `<article class="cat"><h2>${c.n}<span>${L.length}</span></h2><p class="hint">${c.h}</p>
   ${L.length?`<ul class="tags">${L.map(i=>{const link=/^https:\/\//.test(i.nota||'');
    return `<li class="tag${i.ok?' ok':''}" style="--fc:${fcol(i.fam)}"><div class="t1">${esc(i.txt)}${i.qtd?` <em>· ${esc(i.qtd)}</em>`:''}${i.ok?`<span class="badge">${pij?'Escolhido':'Confirmado'}</span>`:''}</div>
-   <div class="t2">${esc(fname(i.fam))} · por <span data-uid="${esc(i.por||'')}">…</span>${i.nota?` · ${link?`<a href="${esc(i.nota)}" target="_blank" rel="noopener">ver link</a>`:esc(i.nota)}`:''}</div>
+   <div class="t2">${esc(fname(i.fam))}${i.quem?` · por ${esc(i.quem)}`:''}${i.nota?` · ${link?`<a href="${esc(i.nota)}" target="_blank" rel="noopener">ver link</a>`:esc(i.nota)}`:''}</div>
    ${canW&&mine(i)?`<div class="acts">${owner?`<button data-ok="${esc(i.id)}">${i.ok?'Desmarcar':(pij?'Escolher':'Confirmar ✓')}</button>`:''}<button data-ed="${esc(i.id)}">Editar</button><button data-rm="${esc(i.id)}">Apagar</button></div>`:''}</li>`}).join('')}</ul>`
   :`<div class="empty">Ainda ninguém se ofereceu.</div>`}
   ${canW?`<button class="add" data-add="${c.k}">+ Adicionar</button>`:''}</article>`}).join('');
- names();
-}
-async function names(){
- if(!user)return;const ids=[...new Set(S.itens.map(i=>i.por).filter(Boolean))];if(!ids.length)return;
- let ps={};try{ps=await user.profiles(ids)||{}}catch(e){}
- document.querySelectorAll('[data-uid]').forEach(e=>e.textContent=ps[e.dataset.uid]?.name||'alguém');
 }
 function renderSizes(){
  const cnt={};S.pes.forEach(p=>cnt[p.tam]=(cnt[p.tam]||0)+1);
  $('sum').innerHTML=S.pes.length?`<b style="align-self:center">Comprar:</b>`+SIZES.filter(s=>cnt[s]).map(s=>`<span>${cnt[s]} × ${esc(s)}</span>`).join('')+`<span style="background:var(--red)">Total ${S.pes.length}</span>`:'<span style="background:var(--pine2);color:var(--ink)">Ainda sem pessoas</span>';
  $('sizes').innerHTML=S.fams.map(f=>{const L=S.pes.filter(p=>p.fam===f.id).sort((a,b)=>SIZES.indexOf(a.tam)-SIZES.indexOf(b.tam));
   return `<div class="box"><h3><span class="dot" style="background:${fcol(f.id)}"></span>${esc(f.nome)}</h3>${L.length?L.map(p=>`<div class="pp"><span>${esc(p.nome)}</span><span><b>${esc(p.tam)}</b>${canW&&(owner||p.por===me)?` <button data-prm="${esc(p.id)}" aria-label="Remover ${esc(p.nome)}">✕</button>`:''}</span></div>`).join(''):'<div class="empty">Sem pessoas ainda</div>'}</div>`}).join('');
- $('pfam').innerHTML=fopts(myFam);$('pf').hidden=!canW||!S.fams.length;
+ {const v=$('pfam').value;$('pfam').innerHTML=fopts(v||myFam)}$('pf').hidden=!canW||!S.fams.length;
 }
 function renderContas(){
  const tot=S.desp.reduce((a,d)=>a+(Number(d.valor)||0),0),n=S.fams.length||1,parte=tot/n;
@@ -243,12 +246,13 @@ function renderContas(){
  $('xbal').innerHTML=S.desp.length?S.fams.map(f=>{const pg=S.desp.filter(d=>d.fam===f.id).reduce((a,d)=>a+(Number(d.valor)||0),0),b=pg-parte;
   return `<div class="box"><h3><span class="dot" style="background:${fcol(f.id)}"></span>${esc(f.nome)}</h3><div class="pp"><span>Pagou</span><b>${esc(eur(pg))}</b></div><div class="pp"><span>${Math.abs(b)<0.005?'Está acertada':b>0?'Recebe':'Deve'}</span><b style="color:${b<-0.004?'var(--red)':'inherit'}">${Math.abs(b)<0.005?'—':esc(eur(Math.abs(b)))}</b></div></div>`}).join(''):'';
  $('xlist').innerHTML=S.desp.slice().sort((a,b)=>(b.t||0)-(a.t||0)).map(d=>`<li class="tag" style="--fc:${fcol(d.fam)}"><div class="t1">${esc(d.desc)} <em>· ${esc(eur(Number(d.valor)||0))}</em></div><div class="t2">Pago pela ${esc(fname(d.fam))}</div>${canW&&(owner||d.por===me)?`<div class="acts"><button data-xrm="${esc(d.id)}">Apagar</button></div>`:''}</li>`).join('');
- $('xp').innerHTML=fopts(myFam);$('xf').hidden=!canW||!S.fams.length;
+ {const v=$('xp').value;$('xp').innerHTML=fopts(v||myFam)}$('xf').hidden=!canW||!S.fams.length;
 }
 function renderAdm(){
+ $('gbtn').textContent=owner?'Sair da Gestão':'Gestão';$('gbtn').hidden=!API;
  $('adm').hidden=!owner;if(!owner)return;
  const e=S.ev;if(!renderAdm.done){$('e_t').value=e.titulo||'';$('e_d').value=e.data||'';$('e_h').value=e.hora||'';$('e_m').value=e.morada||'';$('e_n').value=e.notas||'';if(S.evLoaded)renderAdm.done=1}
- $('fe').innerHTML=S.fams.map(f=>`<label>Família<div style="display:flex;gap:6px"><input data-fn="${esc(f.id)}" value="${esc(f.nome)}" maxlength="40"><button type="button" data-frm="${esc(f.id)}" aria-label="Apagar">✕</button></div></label>`).join('');
+ if(!$('fe').contains(document.activeElement))$('fe').innerHTML=S.fams.map(f=>`<label>Família<div style="display:flex;gap:6px"><input data-fn="${esc(f.id)}" value="${esc(f.nome)}" maxlength="40"><button type="button" data-frm="${esc(f.id)}" aria-label="Apagar">✕</button></div></label>`).join('');
 }
 const all=()=>{renderEv();renderFams();renderBoard();renderSizes();renderContas();renderAdm()};
 $('pt').innerHTML=SIZES.map(s=>`<option${s==='M'?' selected':''}>${s}</option>`).join('');
@@ -259,7 +263,7 @@ all();
 const dlg=$('dlg');
 function openDlg(cat,it){
  editId=it?.id||null;$('dt').textContent=it?'Editar':'Adicionar';
- $('d_c').value=it?.cat||cat;$('d_x').value=it?.txt||'';$('d_q').value=it?.qtd||'';$('d_n').value=it?.nota||'';
+ $('d_c').value=it?.cat||cat;$('d_x').value=it?.txt||'';$('d_q').value=it?.qtd||'';$('d_n').value=it?.nota||'';$('d_w').value=it?.quem||quem;
  $('d_f').innerHTML=`<option value="">— escolhe —</option>`+fopts(it?.fam||myFam);$('dw').textContent='';
  try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}
  $('d_x').focus();
@@ -269,55 +273,64 @@ const dup=()=>{const x=$('d_x').value.trim().toLowerCase(),c=$('d_c').value;
  $('dw').textContent=d?`Atenção: a ${fname(d.fam)} já vai trazer isto.`:''};
 $('d_x').oninput=dup;$('d_c').onchange=dup;
 $('dc').onclick=()=>dlg.close();
-$('df').onsubmit=async ev=>{ev.preventDefault();if(!db)return toast('Sem ligação à base de dados');
- const b={cat:$('d_c').value,txt:$('d_x').value.trim(),fam:$('d_f').value,qtd:$('d_q').value.trim(),nota:$('d_n').value.trim()};
+$('df').onsubmit=async ev=>{ev.preventDefault();if(!API)return toast('A página ainda não está ligada à folha');
+ const b={cat:$('d_c').value,txt:$('d_x').value.trim(),fam:$('d_f').value,qtd:$('d_q').value.trim(),nota:$('d_n').value.trim(),quem:$('d_w').value.trim()};
  if(!b.txt||!b.fam)return toast('Falta o quê e a família');
- if(!editId&&$('d_f').value&&!myFam){myFam=b.fam;try{localStorage.setItem('natal-fam',myFam)}catch(e){}}
- try{if(editId)await db.doc('itens/'+editId).update(b);else await db.collection('itens').add({...b,por:me||'',ok:false,t:Date.now()});dlg.close();toast('Guardado')}catch(e){fail(e)}};
-function fail(e){if(e?.code==='invalid_argument'){canW=false;all();toast('Não tens permissão para alterar esta lista')}else if(e?.code==='quota_exceeded')toast('A lista está cheia: apaga entradas antigas');else toast('Não foi possível guardar. Tenta outra vez.')}
+ if(b.quem&&!editId){quem=b.quem;keep('natal-nome',quem)}
+ if(!editId&&!myFam){myFam=b.fam;keep('natal-fam',myFam)}
+ const sb=$('ds');sb.disabled=true;toast('A guardar…');
+ try{await call(editId?{a:'upd',col:'itens',id:editId,data:b}:{a:'add',col:'itens',data:b});dlg.close();toast('Guardado')}catch(e){fail(e)}finally{sb.disabled=false}};
+function fail(e){toast(e?.srv?e.message:'Não foi possível guardar. Verifica a internet e tenta outra vez.')}
 
 document.addEventListener('click',async ev=>{
  const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.add)return openDlg(d.add);
  if(d.ed)return openDlg(null,S.itens.find(i=>i.id===d.ed));
  if(d.rm){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tens a certeza?';setTimeout(()=>{b.dataset.sure='';b.textContent='Apagar'},3000);return}
-  try{await db.doc('itens/'+d.rm).delete();toast('Apagado')}catch(e){fail(e)}}
- if(d.ok){const i=S.itens.find(x=>x.id===d.ok);try{await db.doc('itens/'+d.ok).update({ok:!i.ok})}catch(e){fail(e)}}
- if(d.prm){try{await db.doc('pessoas/'+d.prm).delete()}catch(e){fail(e)}}
+  try{await call({a:'del',col:'itens',id:d.rm});toast('Apagado')}catch(e){fail(e)}}
+ if(d.ok){const i=S.itens.find(x=>x.id===d.ok);try{await call({a:'upd',col:'itens',id:d.ok,data:{ok:!i.ok}})}catch(e){fail(e)}}
+ if(d.prm){try{await call({a:'del',col:'pessoas',id:d.prm})}catch(e){fail(e)}}
  if(d.xrm){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tens a certeza?';setTimeout(()=>{b.dataset.sure='';b.textContent='Apagar'},3000);return}
-  try{await db.doc('despesas/'+d.xrm).delete();toast('Apagado')}catch(e){fail(e)}}
+  try{await call({a:'del',col:'despesas',id:d.xrm});toast('Apagado')}catch(e){fail(e)}}
  if(d.frm){if(S.itens.some(i=>i.fam===d.frm)||S.pes.some(p=>p.fam===d.frm)||S.desp.some(x=>x.fam===d.frm))return toast('Esta família ainda tem contributos, pessoas ou despesas');
-  try{await db.doc('familias/'+d.frm).delete()}catch(e){fail(e)}}
+  try{await call({a:'del',col:'familias',id:d.frm})}catch(e){fail(e)}}
 });
 document.addEventListener('change',async ev=>{const id=ev.target.dataset?.fn;if(!id)return;const v=ev.target.value.trim();if(!v)return;
- try{await db.doc('familias/'+id).update({nome:v});toast('Nome guardado')}catch(e){fail(e)}});
+ ev.target.blur();try{await call({a:'upd',col:'familias',id,data:{nome:v}});toast('Nome guardado')}catch(e){fail(e)}});
 $('fadd').onclick=async()=>{const c=S.fams.reduce((m,f)=>Math.max(m,(f.c??0)+1),0);
- try{await db.collection('familias').doc('f'+Date.now()).set({nome:'Família '+(S.fams.length+1),c});}catch(e){fail(e)}};
+ try{await call({a:'add',col:'familias',data:{nome:'Família '+(S.fams.length+1),c}})}catch(e){fail(e)}};
 $('ef').onsubmit=async ev=>{ev.preventDefault();
- try{await db.doc('evento/info').set({titulo:$('e_t').value.trim(),data:$('e_d').value,hora:$('e_h').value,morada:$('e_m').value.trim(),notas:$('e_n').value.trim()});toast('Detalhes guardados')}catch(e){fail(e)}};
+ try{await call({a:'evento',data:{titulo:$('e_t').value.trim(),data:$('e_d').value,hora:$('e_h').value,morada:$('e_m').value.trim(),notas:$('e_n').value.trim()}});toast('Detalhes guardados')}catch(e){fail(e)}};
 $('pf').onsubmit=async ev=>{ev.preventDefault();const n=$('pn').value.trim(),f=$('pfam').value;if(!n||!f)return;
- try{await db.collection('pessoas').add({nome:n,fam:f,tam:$('pt').value,por:me||''});$('pn').value='';$('pn').focus()}catch(e){fail(e)}};
+ try{await call({a:'add',col:'pessoas',data:{nome:n,fam:f,tam:$('pt').value}});$('pn').value='';$('pn').focus()}catch(e){fail(e)}};
 
 $('xf').onsubmit=async ev=>{ev.preventDefault();const desc=$('xd').value.trim(),v=Number($('xv').value.replace(/\s|€/g,'').replace(',','.')),f=$('xp').value;
  if(!desc||!f)return;if(!(v>0))return toast('Escreve um valor válido, ex.: 24,50');
- try{await db.collection('despesas').add({desc,valor:Math.round(v*100)/100,fam:f,por:me||'',t:Date.now()});$('xd').value='';$('xv').value='';toast('Despesa registada')}catch(e){fail(e)}};
+ try{await call({a:'add',col:'despesas',data:{desc,valor:Math.round(v*100)/100,fam:f}});$('xd').value='';$('xv').value='';toast('Despesa registada')}catch(e){fail(e)}};
 
-/* ligação */
+/* ligação à folha do Google */
+async function call(body){
+ const r=await fetch(API,{method:'POST',body:JSON.stringify({...body,por:me,senha})});
+ const j=await r.json();if(!j.ok)throw Object.assign(new Error(j.erro||'Erro'),{srv:1});
+ put(j.estado);return j}
+function put(j){if(!j||!j.familias)return;S.ev=j.evento||{};S.evLoaded=1;S.fams=j.familias.sort((a,b)=>(a.c??0)-(b.c??0));
+ S.itens=j.itens||[];S.pes=j.pessoas||[];S.desp=j.despesas||[];$('ro').innerHTML='';all()}
+let loading=false;
+async function load(){if(loading)return;loading=true;
+ try{const r=await fetch(API+(API.includes('?')?'&':'?')+'_='+Date.now());put(await r.json())}
+ catch(e){$('ro').innerHTML='<div class="ro">Sem ligação à lista. Verifica a internet: a página tenta outra vez sozinha.</div>'}
+ finally{loading=false}}
+$('gbtn').onclick=async()=>{
+ if(owner){owner=false;senha='';keep('natal-senha','');renderAdm.done=0;all();toast('Saíste da Gestão');return}
+ const p=prompt('Palavra-passe da Gestão');if(!p)return;senha=p;
+ try{await call({a:'senha'});owner=true;keep('natal-senha',p);renderAdm.done=0;all();$('adm').scrollIntoView({behavior:'smooth'});toast('Gestão aberta')}
+ catch(e){senha='';fail(e)}};
 (async()=>{
- user=await claude.use('user');db=await claude.use('db');
- if(user){try{me=await user.id()}catch(e){};try{owner=!!(await user.isOwner())}catch(e){};try{const w=await user.can('data.write');if(w===false)canW=false}catch(e){}}
- if(!db){canW=false;$('ev').innerHTML='<span>Abre esta página com sessão iniciada no Claude para veres e editares a lista.</span>';all();return}
- if(!canW)$('ro').innerHTML='<div class="ro">Estás só a consultar. Pede à Bianca acesso de colaborador para acrescentares coisas.</div>';
- const tm=setTimeout(()=>toast('A lista está a demorar a carregar…'),10000);
- const ok=s=>{if(!s.metadata.fromCache)clearTimeout(tm)};
- const err=()=>{clearTimeout(tm);toast('Não foi possível ligar à lista')};
- const rows=s=>s.docs.map(d=>({id:d.id,...d.data()}));
- db.doc('evento/info').onSnapshot(s=>{ok(s);S.ev=s.exists?s.data():{};S.evLoaded=1;renderEv();renderAdm()},err);
- db.collection('familias').onSnapshot(s=>{ok(s);S.fams=rows(s).sort((a,b)=>(a.c??0)-(b.c??0));all()},err);
- db.collection('itens').onSnapshot(s=>{ok(s);S.itens=rows(s);renderFams();renderBoard()},err);
- db.collection('pessoas').onSnapshot(s=>{ok(s);S.pes=rows(s);renderSizes()},err);
- db.collection('despesas').onSnapshot(s=>{ok(s);S.desp=rows(s);renderContas()},err);
- all();
+ if(!API){$('ev').innerHTML='<span>A página ainda não está ligada à folha do Google (ver INSTALAR.md).</span>';all();return}
+ await load();
+ if(senha){try{await call({a:'senha'});owner=true;all()}catch(e){senha='';keep('natal-senha','')}}
+ setInterval(()=>{if(!document.hidden&&!dlg.open&&!document.activeElement?.matches('input,textarea,select'))load()},20000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 })();
 }
 </script>
