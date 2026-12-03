@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f3eb">
+  <title>Natal em Família · 2026</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f7f3eb;
+      --card: #fffdf9;
+      --ink: #263a30;
+      --muted: #788078;
+      --green: #315b43;
+      --green-soft: #e8eee6;
+      --red: #a74b3d;
+      --line: #e9e3d9;
+      --gold: #c19a59;
+      font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    button, input { font: inherit; }
+    a { color: inherit; }
+    .page { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 22px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 750; letter-spacing: -.03em; }
+    .brand-mark { color: var(--red); font-size: 24px; }
+    .topbar nav { display: flex; gap: 26px; font-size: 13px; color: var(--muted); }
+    .topbar nav a { text-decoration: none; }
+    .topbar nav a:hover { color: var(--green); }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr 240px;
+      align-items: center;
+      gap: 32px;
+      margin: 32px 0 24px;
+      padding: 48px 54px;
+      border-radius: 20px;
+      background: var(--green);
+      color: #fffdf7;
+    }
+    .hero::after {
+      content: "✳";
+      position: absolute;
+      right: 205px;
+      bottom: -96px;
+      color: #ffffff0d;
+      font-size: 290px;
+      line-height: 1;
+      pointer-events: none;
+    }
+    .eyebrow { margin: 0 0 12px; color: #d7c89f; font-size: 11px; font-weight: 750; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { max-width: 580px; margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(36px, 5vw, 58px); font-weight: 500; letter-spacing: -.04em; line-height: 1.03; }
+    .hero-copy { max-width: 520px; margin: 17px 0 0; color: #e4e9e1; font-size: 15px; }
+    .date-card { position: relative; z-index: 1; padding: 22px; border: 1px solid #ffffff36; border-radius: 14px; background: #ffffff0b; text-align: center; }
+    .date-card span { display: block; color: #e8d7aa; font-size: 11px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+    .date-card strong { display: block; margin: 7px 0 2px; font-family: Georgia, "Times New Roman", serif; font-size: 34px; font-weight: 500; }
+    .date-card small { color: #e4e9e1; font-size: 13px; }
+
+    .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin: 34px 0 15px; }
+    .section-heading h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 25px; font-weight: 500; letter-spacing: -.02em; }
+    .section-heading p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .small-label { color: var(--muted); font-size: 12px; }
+    .families { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .family-card, .panel { border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+    .family-card { min-height: 142px; padding: 17px; }
+    .family-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .family-icon { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 50%; background: var(--green-soft); color: var(--green); font-size: 17px; }
+    .family-card:nth-child(2) .family-icon { background: #f6e8df; color: #a74b3d; }
+    .family-card:nth-child(3) .family-icon { background: #f4edda; color: #8b6c2d; }
+    .family-card:nth-child(4) .family-icon { background: #e8eaf2; color: #535d7a; }
+    .family-card h3 { margin: 0; font-size: 14px; }
+    .family-card p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .family-tag { color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+
+    .columns { display: grid; grid-template-columns: 1.05fr .95fr; gap: 16px; margin-top: 20px; }
+    .panel { padding: 22px; }
+    .panel-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 17px; }
+    .panel-heading h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 22px; font-weight: 500; }
+    .panel-heading .count { color: var(--muted); font-size: 12px; }
+    .schedule { list-style: none; margin: 0; padding: 0; }
+    .schedule li { display: grid; grid-template-columns: 65px 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+    .schedule time { color: var(--red); font-size: 12px; font-weight: 750; }
+    .schedule strong { display: block; font-size: 13px; }
+    .schedule span { color: var(--muted); font-size: 12px; }
+
+    .menu-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .menu-item { padding: 12px; border-radius: 10px; background: #f7f4ed; }
+    .menu-item span { display: block; margin-bottom: 4px; color: var(--red); font-size: 10px; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; }
+    .menu-item strong { display: block; font-size: 13px; }
+    .menu-item small { color: var(--muted); font-size: 11px; }
+
+    .tasks-panel { margin: 16px 0 42px; }
+    .progress-wrap { display: flex; align-items: center; gap: 10px; min-width: 150px; }
+    .progress-track { height: 6px; flex: 1; overflow: hidden; border-radius: 99px; background: var(--green-soft); }
+    .progress-bar { width: 0; height: 100%; border-radius: inherit; background: var(--green); transition: width .2s ease; }
+    .progress-text { color: var(--muted); font-size: 11px; white-space: nowrap; }
+    .task-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
+    .task-row { display: flex; align-items: flex-start; gap: 10px; padding: 12px 0; border-top: 1px solid var(--line); }
+    .task-row input { width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--green); cursor: pointer; }
+    .task-row label { flex: 1; cursor: pointer; }
+    .task-row strong { display: block; font-size: 13px; font-weight: 600; }
+    .task-row small { color: var(--muted); font-size: 11px; }
+    .task-row.done strong { color: #92988f; text-decoration: line-through; }
+    footer { padding: 18px 0 28px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; text-align: center; }
+
+    @media (max-width: 760px) {
+      .hero { grid-template-columns: 1fr; gap: 22px; padding: 34px 28px; }
+      .hero::after { right: -40px; }
+      .date-card { width: min(100%, 240px); }
+      .families { grid-template-columns: repeat(2, 1fr); }
+      .columns { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .page { width: min(100% - 28px, 1120px); }
+      .topbar { padding: 16px 0; }
+      .topbar nav { gap: 12px; font-size: 11px; }
+      .brand { font-size: 13px; }
+      .hero { margin-top: 20px; padding: 30px 22px; }
+      .section-heading { align-items: flex-start; flex-direction: column; }
+      .family-card { min-height: 132px; padding: 14px; }
+      .panel { padding: 18px; }
+      .task-list, .menu-list { grid-template-columns: 1fr; }
+      .progress-wrap { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Natal em Família, início"><span class="brand-mark" aria-hidden="true">✳</span> Natal em Família</a>
+      <nav aria-label="Navegação principal">
+        <a href="#familias">Famílias</a>
+        <a href="#plano">Plano</a>
+        <a href="#tarefas">Tarefas</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">Um Natal, quatro famílias</p>
+          <h1 id="page-title">Juntos à mesa,<br>juntos na preparação.</h1>
+          <p class="hero-copy">Um espaço para combinarmos os detalhes, dividirmos as tarefas e aproveitarmos o Natal todos juntos.</p>
+        </div>
+        <div class="date-card">
+          <span>Reservem a data</span>
+          <strong>24 dez</strong>
+          <small>Quinta-feira · Natal 2026</small>
+        </div>
+      </section>
+
+      <section id="familias" aria-labelledby="families-title">
+        <div class="section-heading">
+          <div>
+            <h2 id="families-title">As quatro famílias</h2>
+            <p>Cada família ajuda a tornar a noite especial.</p>
+          </div>
+          <span class="small-label">4 famílias · 1 celebração</span>
+        </div>
+        <div class="families">
+          <article class="family-card">
+            <div class="family-top"><span class="family-icon" aria-hidden="true">⌂</span><span class="family-tag">Família 1</span></div>
+            <h3>Entradas & aperitivos</h3><p>Preparar para partilhar à chegada</p>
+          </article>
+          <article class="family-card">
+            <div class="family-top"><span class="family-icon" aria-hidden="true">♨</span><span class="family-tag">Família 2</span></div>
+            <h3>Prato principal</h3><p>Coordenar opções para todos</p>
+          </article>
+          <article class="family-card">
+            <div class="family-top"><span class="family-icon" aria-hidden="true">✿</span><span class="family-tag">Família 3</span></div>
+            <h3>Doces & sobremesas</h3><p>Um toque doce para a mesa</p>
+          </article>
+          <article class="family-card">
+            <div class="family-top"><span class="family-icon" aria-hidden="true">♫</span><span class="family-tag">Família 4</span></div>
+            <h3>Bebidas & ambiente</h3><p>Música, bebidas e decoração</p>
+          </article>
+        </div>
+      </section>
+
+      <div class="columns" id="plano">
+        <section class="panel" aria-labelledby="schedule-title">
+          <div class="panel-heading"><h2 id="schedule-title">A noite de Natal</h2><span class="count">24 de dezembro</span></div>
+          <ol class="schedule">
+            <li><time datetime="17:00">17h00</time><div><strong>Chegada & reencontros</strong><span>Receber as famílias e preparar as entradas</span></div></li>
+            <li><time datetime="18:30">18h30</time><div><strong>Petiscos e conversa</strong><span>Um momento descontraído para começar</span></div></li>
+            <li><time datetime="20:00">20h00</time><div><strong>Ceia partilhada</strong><span>Todos à mesa para celebrar juntos</span></div></li>
+            <li><time datetime="22:00">22h00</time><div><strong>Doces & troca de prendas</strong><span>Fechar a noite com tradição e alegria</span></div></li>
+          </ol>
+        </section>
+
+        <section class="panel" aria-labelledby="menu-title">
+          <div class="panel-heading"><h2 id="menu-title">A mesa partilhada</h2><span class="count">Sugestão de menu</span></div>
+          <div class="menu-list">
+            <div class="menu-item"><span>Para começar</span><strong>Petiscos variados</strong><small>Queijos, pão e entradas</small></div>
+            <div class="menu-item"><span>Prato principal</span><strong>Bacalhau & alternativa</strong><small>Combinar opções com todos</small></div>
+            <div class="menu-item"><span>A acompanhar</span><strong>Legumes & saladas</strong><small>Opções para partilhar</small></div>
+            <div class="menu-item"><span>Para terminar</span><strong>Doces de Natal</strong><small>Rabanadas, bolo-rei e mais</small></div>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel tasks-panel" id="tarefas" aria-labelledby="tasks-title">
+        <div class="panel-heading">
+          <div><h2 id="tasks-title">Lista de preparação</h2><span class="count">Pequenos passos, feitos em conjunto</span></div>
+          <div class="progress-wrap" aria-label="Progresso da preparação">
+            <div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+            <span class="progress-text" id="progress-text" aria-live="polite">0 de 6 feitas</span>
+          </div>
+        </div>
+        <div class="task-list">
+          <div class="task-row"><input id="task-1" type="checkbox"><label for="task-1"><strong>Confirmar quem vai estar presente</strong><small>As quatro famílias</small></label></div>
+          <div class="task-row"><input id="task-2" type="checkbox"><label for="task-2"><strong>Combinar o menu e restrições</strong><small>Para que todos possam desfrutar</small></label></div>
+          <div class="task-row"><input id="task-3" type="checkbox"><label for="task-3"><strong>Dividir compras e ingredientes</strong><small>Evitar esquecimentos e duplicados</small></label></div>
+          <div class="task-row"><input id="task-4" type="checkbox"><label for="task-4"><strong>Combinar prendas e amigo secreto</strong><small>Se for tradição do grupo</small></label></div>
+          <div class="task-row"><input id="task-5" type="checkbox"><label for="task-5"><strong>Preparar a mesa e a decoração</strong><small>Repartir entre as famílias</small></label></div>
+          <div class="task-row"><input id="task-6" type="checkbox"><label for="task-6"><strong>Confirmar hora e local do encontro</strong><small>Informar toda a gente</small></label></div>
+        </div>
+      </section>
+    </main>
+    <footer>Feito com carinho para um Natal em família · 2026</footer>
+  </div>
+  <script>
+    (() => {
+      const tasks = [...document.querySelectorAll('.task-row input[type="checkbox"]')];
+      const progressBar = document.getElementById('progress-bar');
+      const progressText = document.getElementById('progress-text');
+      const storageKey = 'natal-familia-2026-tasks';
+      let savedTasks = [];
+
+      try {
+        const stored = JSON.parse(localStorage.getItem(storageKey) || '[]');
+        if (Array.isArray(stored)) savedTasks = stored;
+      } catch {
+        savedTasks = [];
+      }
+
+      const updateProgress = () => {
+        const completed = tasks.filter(task => task.checked).length;
+        progressBar.style.width = `${(completed / tasks.length) * 100}%`;
+        progressText.textContent = `${completed} de ${tasks.length} feitas`;
+        tasks.forEach(task => task.closest('.task-row').classList.toggle('done', task.checked));
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(tasks.map(task => task.checked)));
+        } catch {
+          // A lista continua utilizável mesmo quando o armazenamento não está disponível.
+        }
+      };
+
+      tasks.forEach((task, index) => {
+        task.checked = savedTasks[index] === true;
+        task.addEventListener('change', updateProgress);
+      });
+      updateProgress();
+    })();
+  </script>
+</body>
+</html>
