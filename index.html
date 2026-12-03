@@ -116,6 +116,20 @@ dialog form{display:flex;flex-direction:column;gap:12px}
   </form>
 </section>
 
+<section class="band wrap">
+  <h2 class="sec">Contas</h2>
+  <p class="sub">Regista aqui o que cada família pagou em compras partilhadas. A página divide o total em partes iguais e diz quem deve e quem recebe.</p>
+  <div class="sum" id="xsum"></div>
+  <div class="sizes" id="xbal"></div>
+  <ul class="tags" id="xlist" style="margin-top:14px"></ul>
+  <form class="row" id="xf">
+    <input id="xd" placeholder="O quê (ex.: Pijamas)" maxlength="60" required>
+    <input id="xv" placeholder="Valor em €" inputmode="decimal" maxlength="10" required>
+    <select id="xp" aria-label="Quem pagou"></select>
+    <button class="p">Juntar</button>
+  </form>
+</section>
+
 <section class="band wrap" id="adm" hidden>
   <div class="box admin">
     <h2 class="sec">Gestão (só tu vês isto)</h2>
@@ -151,18 +165,22 @@ dialog form{display:flex;flex-direction:column;gap:12px}
 <script>
 {
 const CATS=[
- {k:'bebidas',n:'Bebidas',h:'Vinho, espumante, sumos, água…'},
+ {k:'ementa',n:'Ementa da ceia',h:'Cada prato e quem o cozinha: bacalhau, polvo, entradas, petiscos…'},
  {k:'sobremesas',n:'Sobremesas',h:'Bolo-rei, rabanadas, aletria, mousse…'},
+ {k:'bebidas',n:'Bebidas',h:'Vinho, espumante, sumos, água, café, gelo…'},
  {k:'pijamas',n:'Pijamas a combinar',h:'Propostas de modelo e loja. A Bianca marca o escolhido.'},
+ {k:'presentes',n:'Presentes e amigo secreto',h:'Sorteio, limite de valor, listas de desejos, presentes das crianças.'},
  {k:'jogos',n:'Jogos',h:'Tabuleiro, cartas, jogos para os mais novos…'},
- {k:'filmes',n:'Filmes',h:'Sugestões para ver juntos.'},
+ {k:'filmes',n:'Filmes e música',h:'Sugestões para ver juntos e para a playlist.'},
+ {k:'casa',n:'Casa e tarefas',h:'Cadeiras e loiça emprestadas, dormidas, pôr a mesa, loiça, limpeza.'},
  {k:'extras',n:'Extras de cada família',h:'Tudo o resto que querem trazer ou organizar.'}];
 const COLS=['#b3202c','#1f8a57','#d6a23a','#3b6fb6','#8a4fb0','#d2691e'];
 const SIZES=['2 anos','4 anos','6 anos','8 anos','10 anos','12 anos','14 anos','XS','S','M','L','XL','XXL','XXXL'];
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let db=null,user=null,me=null,owner=false,canW=true,editId=null;
-const S={ev:{},fams:[],itens:[],pes:[]};
+const S={ev:{},fams:[],itens:[],pes:[],desp:[]};
+const eur=n=>n.toLocaleString('pt-PT',{style:'currency',currency:'EUR'});
 let myFam='';try{myFam=localStorage.getItem('natal-fam')||''}catch(e){}
 
 /* grinalda */
@@ -219,12 +237,20 @@ function renderSizes(){
   return `<div class="box"><h3><span class="dot" style="background:${fcol(f.id)}"></span>${esc(f.nome)}</h3>${L.length?L.map(p=>`<div class="pp"><span>${esc(p.nome)}</span><span><b>${esc(p.tam)}</b>${canW&&(owner||p.por===me)?` <button data-prm="${esc(p.id)}" aria-label="Remover ${esc(p.nome)}">✕</button>`:''}</span></div>`).join(''):'<div class="empty">Sem pessoas ainda</div>'}</div>`}).join('');
  $('pfam').innerHTML=fopts(myFam);$('pf').hidden=!canW||!S.fams.length;
 }
+function renderContas(){
+ const tot=S.desp.reduce((a,d)=>a+(Number(d.valor)||0),0),n=S.fams.length||1,parte=tot/n;
+ $('xsum').innerHTML=S.desp.length?`<span>Total ${esc(eur(tot))}</span><span style="background:var(--red)">Cada família: ${esc(eur(parte))}</span>`:'<span style="background:var(--pine2);color:var(--ink)">Ainda sem despesas</span>';
+ $('xbal').innerHTML=S.desp.length?S.fams.map(f=>{const pg=S.desp.filter(d=>d.fam===f.id).reduce((a,d)=>a+(Number(d.valor)||0),0),b=pg-parte;
+  return `<div class="box"><h3><span class="dot" style="background:${fcol(f.id)}"></span>${esc(f.nome)}</h3><div class="pp"><span>Pagou</span><b>${esc(eur(pg))}</b></div><div class="pp"><span>${Math.abs(b)<0.005?'Está acertada':b>0?'Recebe':'Deve'}</span><b style="color:${b<-0.004?'var(--red)':'inherit'}">${Math.abs(b)<0.005?'—':esc(eur(Math.abs(b)))}</b></div></div>`}).join(''):'';
+ $('xlist').innerHTML=S.desp.slice().sort((a,b)=>(b.t||0)-(a.t||0)).map(d=>`<li class="tag" style="--fc:${fcol(d.fam)}"><div class="t1">${esc(d.desc)} <em>· ${esc(eur(Number(d.valor)||0))}</em></div><div class="t2">Pago pela ${esc(fname(d.fam))}</div>${canW&&(owner||d.por===me)?`<div class="acts"><button data-xrm="${esc(d.id)}">Apagar</button></div>`:''}</li>`).join('');
+ $('xp').innerHTML=fopts(myFam);$('xf').hidden=!canW||!S.fams.length;
+}
 function renderAdm(){
  $('adm').hidden=!owner;if(!owner)return;
  const e=S.ev;if(!renderAdm.done){$('e_t').value=e.titulo||'';$('e_d').value=e.data||'';$('e_h').value=e.hora||'';$('e_m').value=e.morada||'';$('e_n').value=e.notas||'';if(S.evLoaded)renderAdm.done=1}
  $('fe').innerHTML=S.fams.map(f=>`<label>Família<div style="display:flex;gap:6px"><input data-fn="${esc(f.id)}" value="${esc(f.nome)}" maxlength="40"><button type="button" data-frm="${esc(f.id)}" aria-label="Apagar">✕</button></div></label>`).join('');
 }
-const all=()=>{renderEv();renderFams();renderBoard();renderSizes();renderAdm()};
+const all=()=>{renderEv();renderFams();renderBoard();renderSizes();renderContas();renderAdm()};
 $('pt').innerHTML=SIZES.map(s=>`<option${s==='M'?' selected':''}>${s}</option>`).join('');
 $('d_c').innerHTML=CATS.map(c=>`<option value="${c.k}">${c.n}</option>`).join('');
 all();
@@ -258,7 +284,9 @@ document.addEventListener('click',async ev=>{
   try{await db.doc('itens/'+d.rm).delete();toast('Apagado')}catch(e){fail(e)}}
  if(d.ok){const i=S.itens.find(x=>x.id===d.ok);try{await db.doc('itens/'+d.ok).update({ok:!i.ok})}catch(e){fail(e)}}
  if(d.prm){try{await db.doc('pessoas/'+d.prm).delete()}catch(e){fail(e)}}
- if(d.frm){if(S.itens.some(i=>i.fam===d.frm)||S.pes.some(p=>p.fam===d.frm))return toast('Esta família ainda tem contributos ou pessoas');
+ if(d.xrm){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tens a certeza?';setTimeout(()=>{b.dataset.sure='';b.textContent='Apagar'},3000);return}
+  try{await db.doc('despesas/'+d.xrm).delete();toast('Apagado')}catch(e){fail(e)}}
+ if(d.frm){if(S.itens.some(i=>i.fam===d.frm)||S.pes.some(p=>p.fam===d.frm)||S.desp.some(x=>x.fam===d.frm))return toast('Esta família ainda tem contributos, pessoas ou despesas');
   try{await db.doc('familias/'+d.frm).delete()}catch(e){fail(e)}}
 });
 document.addEventListener('change',async ev=>{const id=ev.target.dataset?.fn;if(!id)return;const v=ev.target.value.trim();if(!v)return;
@@ -269,6 +297,10 @@ $('ef').onsubmit=async ev=>{ev.preventDefault();
  try{await db.doc('evento/info').set({titulo:$('e_t').value.trim(),data:$('e_d').value,hora:$('e_h').value,morada:$('e_m').value.trim(),notas:$('e_n').value.trim()});toast('Detalhes guardados')}catch(e){fail(e)}};
 $('pf').onsubmit=async ev=>{ev.preventDefault();const n=$('pn').value.trim(),f=$('pfam').value;if(!n||!f)return;
  try{await db.collection('pessoas').add({nome:n,fam:f,tam:$('pt').value,por:me||''});$('pn').value='';$('pn').focus()}catch(e){fail(e)}};
+
+$('xf').onsubmit=async ev=>{ev.preventDefault();const desc=$('xd').value.trim(),v=Number($('xv').value.replace(/\s|€/g,'').replace(',','.')),f=$('xp').value;
+ if(!desc||!f)return;if(!(v>0))return toast('Escreve um valor válido, ex.: 24,50');
+ try{await db.collection('despesas').add({desc,valor:Math.round(v*100)/100,fam:f,por:me||'',t:Date.now()});$('xd').value='';$('xv').value='';toast('Despesa registada')}catch(e){fail(e)}};
 
 /* ligação */
 (async()=>{
@@ -284,6 +316,7 @@ $('pf').onsubmit=async ev=>{ev.preventDefault();const n=$('pn').value.trim(),f=$
  db.collection('familias').onSnapshot(s=>{ok(s);S.fams=rows(s).sort((a,b)=>(a.c??0)-(b.c??0));all()},err);
  db.collection('itens').onSnapshot(s=>{ok(s);S.itens=rows(s);renderFams();renderBoard()},err);
  db.collection('pessoas').onSnapshot(s=>{ok(s);S.pes=rows(s);renderSizes()},err);
+ db.collection('despesas').onSnapshot(s=>{ok(s);S.desp=rows(s);renderContas()},err);
  all();
 })();
 }
