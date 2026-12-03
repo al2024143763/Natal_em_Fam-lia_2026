@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Natal em Família</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: caloroso e prático, uma lista de família que funciona
+   IDEA: as etiquetas de presente penduradas na árvore — cada contributo é uma etiqueta
+   PICTURE: o quadro de categorias, com uma grinalda de bolas no topo
+   COLOUR and TYPE: verde-pinheiro dominante, neve, vermelho-cranberry; DM Serif Display + Nunito Sans
+   LAYOUT: faixa verde com título e evento, famílias, quadro de 6 categorias, tamanhos, gestão */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f8f6,#0c1c16);--card:light-dark(#fff,#132a21);--ink:light-dark(#14251e,#e9f1ec);--mute:light-dark(#5b6d65,#9db3a8);
+--pine:#0f3b2e;--pine2:light-dark(#e3eee8,#1a382c);--red:light-dark(#b3202c,#ec5b64);--gold:#d6a23a;--line:light-dark(#dbe4df,#24453a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--pine);color:#f2f7f3;position:relative;overflow:hidden;padding-top:0}
+header svg.g{display:block;width:100%;height:84px}
+header h1{font-size:clamp(34px,6vw,52px)}
+.ev{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:14px;color:#cfe2d7}
+.ev b{color:#fff}.cd{display:inline-block;background:var(--gold);color:#1e1606;font-weight:800;border-radius:999px;padding:4px 14px;margin-top:16px}
+.notes{margin-top:10px;max-width:70ch;color:#cfe2d7;white-space:pre-line}
+.fams{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:-22px auto 0;position:relative}
+.fam{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 16px;box-shadow:0 6px 18px -10px #0005}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.fam small{color:var(--mute)}
+.me{margin-left:auto;display:flex;gap:8px;align-items:center;font-weight:600}
+select,input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+.me select{width:auto}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;min-height:44px;padding:0 16px;cursor:pointer;background:var(--pine2);color:var(--ink)}
+button.p{background:var(--red);color:#fff}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px}
+.cat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.cat h2{font-size:26px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.cat h2 span{font:800 14px "Nunito Sans";color:var(--mute)}
+.hint{color:var(--mute);font-size:14px;margin:-6px 0 0}
+.tags{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.tag{position:relative;border:1px solid var(--line);border-radius:6px 14px 14px 6px;padding:10px 12px 10px 26px;background:linear-gradient(90deg,var(--fc) 0 6px,transparent 6px)}
+.tag::before{content:"";position:absolute;left:12px;top:15px;width:7px;height:7px;border-radius:50%;border:2px solid var(--line);background:var(--bg)}
+.tag.ok{border-color:color-mix(in srgb,var(--fc) 60%,transparent)}
+.t1{font-weight:800;overflow-wrap:anywhere}.t1 em{font-style:normal;color:var(--mute);font-weight:600}
+.t2{font-size:14px;color:var(--mute);overflow-wrap:anywhere}.t2 a{color:var(--red)}
+.badge{display:inline-block;font-size:13px;font-weight:800;border-radius:999px;padding:1px 9px;background:var(--gold);color:#1e1606;margin-left:6px;white-space:nowrap}
+.acts{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+.acts button{min-height:34px;padding:0 10px;font-size:13px;background:transparent;border:1px solid var(--line)}
+.empty{color:var(--mute);font-style:italic;border:1px dashed var(--line);border-radius:12px;padding:14px;text-align:center}
+.add{margin-top:auto;background:transparent;border:2px dashed var(--line);color:var(--ink)}
+.add:hover{border-color:var(--red);color:var(--red)}
+h2.sec{font-size:clamp(28px,4vw,38px);margin-bottom:6px}
+.sub{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.sizes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.box h3{font-size:22px;display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.pp{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.pp:last-child{border:0}.pp b{white-space:nowrap}
+.pp button{min-height:30px;padding:0 8px;font-size:13px;background:transparent}
+.sum{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.sum span{background:var(--pine);color:#fff;border-radius:999px;padding:4px 14px;font-weight:700;white-space:nowrap}
+.row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) minmax(0,1fr) auto;gap:8px;margin-top:12px}
+@media(max-width:600px){.row{grid-template-columns:1fr 1fr}.me{margin-left:0;width:100%}}
+.admin{border-top:6px solid var(--gold)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
+label{display:block;font-size:14px;font-weight:700;color:var(--mute)}label>*{margin-top:4px}
+.status{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw}
+.status.on{opacity:1}
+.ro{background:var(--pine2);border-radius:12px;padding:10px 14px;margin-top:14px}
+dialog{border:0;border-radius:18px;padding:22px;background:var(--card);color:var(--ink);width:min(520px,94vw)}
+dialog::backdrop{background:#0008}
+dialog form{display:flex;flex-direction:column;gap:12px}
+.warn{color:var(--red);font-weight:700;font-size:14px;min-height:1em}
+.dl{display:flex;gap:8px;justify-content:flex-end}
+@media(prefers-reduced-motion:no-preference){.orn{animation:sw 4s ease-in-out infinite alternate;transform-origin:top center}.orn:nth-child(2n){animation-delay:-2s}@keyframes sw{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}}
+</style>
+</head>
+<body>
+<header>
+  <svg class="g" viewBox="0 0 1200 84" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 10 Q150 46 300 14 T600 14 T900 14 T1200 12" fill="none" stroke="#2c6a52" stroke-width="5"/>
+    <g id="orns"></g>
+  </svg>
+  <div class="band wrap" style="padding-top:8px;padding-bottom:48px">
+    <h1 id="ttl">Natal em família</h1>
+    <div class="ev" id="ev"><span>A carregar os detalhes…</span></div>
+    <div id="cd"></div>
+    <div class="notes" id="nt"></div>
+  </div>
+</header>
+
+<div class="band wrap" style="padding-top:0">
+  <div class="fams" id="fams"></div>
+  <div id="ro"></div>
+</div>
+
+<main class="band wrap" style="padding-top:8px">
+  <div class="board" id="board"></div>
+</main>
+
+<section class="band wrap">
+  <h2 class="sec">Tamanhos para os pijamas</h2>
+  <p class="sub">Cada família junta aqui as suas pessoas e o tamanho de cada uma. O resumo em baixo diz quantos pijamas comprar de cada tamanho.</p>
+  <div class="sum" id="sum"></div>
+  <div class="sizes" id="sizes"></div>
+  <form class="row" id="pf">
+    <input id="pn" placeholder="Nome (ex.: Avó Rosa)" maxlength="40" required>
+    <select id="pfam" aria-label="Família"></select>
+    <select id="pt" aria-label="Tamanho"></select>
+    <button class="p">Juntar</button>
+  </form>
+</section>
+
+<section class="band wrap" id="adm" hidden>
+  <div class="box admin">
+    <h2 class="sec">Gestão (só tu vês isto)</h2>
+    <p class="sub">Define os detalhes do jantar e os nomes das famílias. Nos cartões podes confirmar ✓ cada contributo, editar ou apagar qualquer um.</p>
+    <form id="ef" class="grid2">
+      <label>Título<input id="e_t" maxlength="60"></label>
+      <label>Data<input id="e_d" type="date"></label>
+      <label>Hora<input id="e_h" type="time"></label>
+      <label>Morada<input id="e_m" maxlength="120"></label>
+      <label style="grid-column:1/-1">Notas para todos<textarea id="e_n" rows="3" maxlength="600"></textarea></label>
+      <div style="grid-column:1/-1"><button class="p">Guardar detalhes</button></div>
+    </form>
+    <h3 style="margin-top:24px">Famílias</h3>
+    <div class="grid2" id="fe"></div>
+    <div class="dl" style="justify-content:flex-start;margin-top:12px"><button id="fadd" type="button">+ Mais uma família</button></div>
+  </div>
+</section>
+
+<dialog id="dlg">
+  <form id="df" method="dialog">
+    <h2 id="dt" style="font-size:28px">Adicionar</h2>
+    <label>Categoria<select id="d_c"></select></label>
+    <label>O quê?<input id="d_x" maxlength="80" required placeholder="ex.: Bolo-rei"></label>
+    <div class="warn" id="dw"></div>
+    <label>Família<select id="d_f" required></select></label>
+    <label>Quantidade (opcional)<input id="d_q" maxlength="30" placeholder="ex.: 2 garrafas"></label>
+    <label>Nota ou link (opcional)<input id="d_n" maxlength="200" placeholder="ex.: link da loja, sem glúten…"></label>
+    <div class="dl"><button type="button" id="dc">Cancelar</button><button class="p" id="ds">Guardar</button></div>
+  </form>
+</dialog>
+<div class="status" id="st" role="status"></div>
+
+<script>
+{
+const CATS=[
+ {k:'bebidas',n:'Bebidas',h:'Vinho, espumante, sumos, água…'},
+ {k:'sobremesas',n:'Sobremesas',h:'Bolo-rei, rabanadas, aletria, mousse…'},
+ {k:'pijamas',n:'Pijamas a combinar',h:'Propostas de modelo e loja. A Bianca marca o escolhido.'},
+ {k:'jogos',n:'Jogos',h:'Tabuleiro, cartas, jogos para os mais novos…'},
+ {k:'filmes',n:'Filmes',h:'Sugestões para ver juntos.'},
+ {k:'extras',n:'Extras de cada família',h:'Tudo o resto que querem trazer ou organizar.'}];
+const COLS=['#b3202c','#1f8a57','#d6a23a','#3b6fb6','#8a4fb0','#d2691e'];
+const SIZES=['2 anos','4 anos','6 anos','8 anos','10 anos','12 anos','14 anos','XS','S','M','L','XL','XXL','XXXL'];
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let db=null,user=null,me=null,owner=false,canW=true,editId=null;
+const S={ev:{},fams:[],itens:[],pes:[]};
+let myFam='';try{myFam=localStorage.getItem('natal-fam')||''}catch(e){}
+
+/* grinalda */
+let o='';for(let i=0;i<12;i++){const x=50+i*100,y=14+(i%2?18:8),c=['#b3202c','#d6a23a','#e9f1ec','#1f8a57'][i%4];
+ o+=`<g class="orn" style="transform-box:fill-box"><line x1="${x}" y1="${y-10}" x2="${x}" y2="${y+6}" stroke="#2c6a52" stroke-width="2"/><rect x="${x-4}" y="${y+4}" width="8" height="6" rx="1" fill="#c9b37a"/><circle cx="${x}" cy="${y+22}" r="13" fill="${c}"/><ellipse cx="${x-4}" cy="${y+17}" rx="4" ry="3" fill="#fff" opacity=".45"/></g>`}
+$('orns').innerHTML=o;
+
+const toast=m=>{const s=$('st');s.textContent=m;s.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>s.classList.remove('on'),2600)};
+const fam=id=>S.fams.find(f=>f.id===id);
+const fcol=id=>{const f=fam(id);return f?COLS[(f.c??0)%COLS.length]:'#999'};
+const fname=id=>fam(id)?.nome||'Sem família';
+const fopts=sel=>S.fams.map(f=>`<option value="${esc(f.id)}"${f.id===sel?' selected':''}>${esc(f.nome)}</option>`).join('');
+const mine=i=>owner||(me&&i.por===me);
+
+function renderEv(){
+ const e=S.ev;$('ttl').textContent=e.titulo||'Natal em família';
+ let d='Data por definir';
+ if(e.data){const [y,m,dd]=e.data.split('-').map(Number);const dt=new Date(y,m-1,dd);
+  d=dt.toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'});
+  const t=new Date();t.setHours(0,0,0,0);const n=Math.round((dt-t)/864e5);
+  $('cd').innerHTML=n>1?`<span class="cd">Faltam ${n} dias</span>`:n===1?'<span class="cd">É amanhã!</span>':n===0?'<span class="cd">É hoje!</span>':'';
+ }else $('cd').innerHTML='';
+ $('ev').innerHTML=`<span>Quando: <b>${esc(d)}${e.hora?' · '+esc(e.hora):''}</b></span><span>Onde: <b>${esc(e.morada||'Em casa da Bianca')}</b></span><span>Famílias: <b>${S.fams.length||'—'}</b></span>`;
+ $('nt').textContent=e.notas||'';
+}
+function renderFams(){
+ const n=id=>S.itens.filter(i=>i.fam===id).length;
+ $('fams').innerHTML=S.fams.map(f=>`<div class="fam"><span class="dot" style="background:${fcol(f.id)}"></span><div><b>${esc(f.nome)}</b><br><small>${n(f.id)} contributo${n(f.id)===1?'':'s'}</small></div></div>`).join('')+
+  (S.fams.length?`<label class="me">Sou da<select id="mf"><option value="">— escolhe —</option>${fopts(myFam)}</select></label>`:'<div class="fam"><small>Ainda não há famílias definidas.</small></div>');
+ const mf=$('mf');if(mf)mf.onchange=()=>{myFam=mf.value;try{localStorage.setItem('natal-fam',myFam)}catch(e){};renderSizes()};
+}
+function renderBoard(){
+ $('board').innerHTML=CATS.map(c=>{
+  const L=S.itens.filter(i=>i.cat===c.k).sort((a,b)=>(b.ok?1:0)-(a.ok?1:0)||(a.t||0)-(b.t||0));
+  const pij=c.k==='pijamas';
+  return `<article class="cat"><h2>${c.n}<span>${L.length}</span></h2><p class="hint">${c.h}</p>
+  ${L.length?`<ul class="tags">${L.map(i=>{const link=/^https:\/\//.test(i.nota||'');
+   return `<li class="tag${i.ok?' ok':''}" style="--fc:${fcol(i.fam)}"><div class="t1">${esc(i.txt)}${i.qtd?` <em>· ${esc(i.qtd)}</em>`:''}${i.ok?`<span class="badge">${pij?'Escolhido':'Confirmado'}</span>`:''}</div>
+   <div class="t2">${esc(fname(i.fam))} · por <span data-uid="${esc(i.por||'')}">…</span>${i.nota?` · ${link?`<a href="${esc(i.nota)}" target="_blank" rel="noopener">ver link</a>`:esc(i.nota)}`:''}</div>
+   ${canW&&mine(i)?`<div class="acts">${owner?`<button data-ok="${esc(i.id)}">${i.ok?'Desmarcar':(pij?'Escolher':'Confirmar ✓')}</button>`:''}<button data-ed="${esc(i.id)}">Editar</button><button data-rm="${esc(i.id)}">Apagar</button></div>`:''}</li>`}).join('')}</ul>`
+  :`<div class="empty">Ainda ninguém se ofereceu.</div>`}
+  ${canW?`<button class="add" data-add="${c.k}">+ Adicionar</button>`:''}</article>`}).join('');
+ names();
+}
+async function names(){
+ if(!user)return;const ids=[...new Set(S.itens.map(i=>i.por).filter(Boolean))];if(!ids.length)return;
+ let ps={};try{ps=await user.profiles(ids)||{}}catch(e){}
+ document.querySelectorAll('[data-uid]').forEach(e=>e.textContent=ps[e.dataset.uid]?.name||'alguém');
+}
+function renderSizes(){
+ const cnt={};S.pes.forEach(p=>cnt[p.tam]=(cnt[p.tam]||0)+1);
+ $('sum').innerHTML=S.pes.length?`<b style="align-self:center">Comprar:</b>`+SIZES.filter(s=>cnt[s]).map(s=>`<span>${cnt[s]} × ${esc(s)}</span>`).join('')+`<span style="background:var(--red)">Total ${S.pes.length}</span>`:'<span style="background:var(--pine2);color:var(--ink)">Ainda sem pessoas</span>';
+ $('sizes').innerHTML=S.fams.map(f=>{const L=S.pes.filter(p=>p.fam===f.id).sort((a,b)=>SIZES.indexOf(a.tam)-SIZES.indexOf(b.tam));
+  return `<div class="box"><h3><span class="dot" style="background:${fcol(f.id)}"></span>${esc(f.nome)}</h3>${L.length?L.map(p=>`<div class="pp"><span>${esc(p.nome)}</span><span><b>${esc(p.tam)}</b>${canW&&(owner||p.por===me)?` <button data-prm="${esc(p.id)}" aria-label="Remover ${esc(p.nome)}">✕</button>`:''}</span></div>`).join(''):'<div class="empty">Sem pessoas ainda</div>'}</div>`}).join('');
+ $('pfam').innerHTML=fopts(myFam);$('pf').hidden=!canW||!S.fams.length;
+}
+function renderAdm(){
+ $('adm').hidden=!owner;if(!owner)return;
+ const e=S.ev;if(!renderAdm.done){$('e_t').value=e.titulo||'';$('e_d').value=e.data||'';$('e_h').value=e.hora||'';$('e_m').value=e.morada||'';$('e_n').value=e.notas||'';if(S.evLoaded)renderAdm.done=1}
+ $('fe').innerHTML=S.fams.map(f=>`<label>Família<div style="display:flex;gap:6px"><input data-fn="${esc(f.id)}" value="${esc(f.nome)}" maxlength="40"><button type="button" data-frm="${esc(f.id)}" aria-label="Apagar">✕</button></div></label>`).join('');
+}
+const all=()=>{renderEv();renderFams();renderBoard();renderSizes();renderAdm()};
+$('pt').innerHTML=SIZES.map(s=>`<option${s==='M'?' selected':''}>${s}</option>`).join('');
+$('d_c').innerHTML=CATS.map(c=>`<option value="${c.k}">${c.n}</option>`).join('');
+all();
+
+/* diálogo */
+const dlg=$('dlg');
+function openDlg(cat,it){
+ editId=it?.id||null;$('dt').textContent=it?'Editar':'Adicionar';
+ $('d_c').value=it?.cat||cat;$('d_x').value=it?.txt||'';$('d_q').value=it?.qtd||'';$('d_n').value=it?.nota||'';
+ $('d_f').innerHTML=`<option value="">— escolhe —</option>`+fopts(it?.fam||myFam);$('dw').textContent='';
+ try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}
+ $('d_x').focus();
+}
+const dup=()=>{const x=$('d_x').value.trim().toLowerCase(),c=$('d_c').value;
+ const d=x&&S.itens.find(i=>i.id!==editId&&i.cat===c&&String(i.txt).trim().toLowerCase()===x);
+ $('dw').textContent=d?`Atenção: a ${fname(d.fam)} já vai trazer isto.`:''};
+$('d_x').oninput=dup;$('d_c').onchange=dup;
+$('dc').onclick=()=>dlg.close();
+$('df').onsubmit=async ev=>{ev.preventDefault();if(!db)return toast('Sem ligação à base de dados');
+ const b={cat:$('d_c').value,txt:$('d_x').value.trim(),fam:$('d_f').value,qtd:$('d_q').value.trim(),nota:$('d_n').value.trim()};
+ if(!b.txt||!b.fam)return toast('Falta o quê e a família');
+ if(!editId&&$('d_f').value&&!myFam){myFam=b.fam;try{localStorage.setItem('natal-fam',myFam)}catch(e){}}
+ try{if(editId)await db.doc('itens/'+editId).update(b);else await db.collection('itens').add({...b,por:me||'',ok:false,t:Date.now()});dlg.close();toast('Guardado')}catch(e){fail(e)}};
+function fail(e){if(e?.code==='invalid_argument'){canW=false;all();toast('Não tens permissão para alterar esta lista')}else if(e?.code==='quota_exceeded')toast('A lista está cheia: apaga entradas antigas');else toast('Não foi possível guardar. Tenta outra vez.')}
+
+document.addEventListener('click',async ev=>{
+ const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.add)return openDlg(d.add);
+ if(d.ed)return openDlg(null,S.itens.find(i=>i.id===d.ed));
+ if(d.rm){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tens a certeza?';setTimeout(()=>{b.dataset.sure='';b.textContent='Apagar'},3000);return}
+  try{await db.doc('itens/'+d.rm).delete();toast('Apagado')}catch(e){fail(e)}}
+ if(d.ok){const i=S.itens.find(x=>x.id===d.ok);try{await db.doc('itens/'+d.ok).update({ok:!i.ok})}catch(e){fail(e)}}
+ if(d.prm){try{await db.doc('pessoas/'+d.prm).delete()}catch(e){fail(e)}}
+ if(d.frm){if(S.itens.some(i=>i.fam===d.frm)||S.pes.some(p=>p.fam===d.frm))return toast('Esta família ainda tem contributos ou pessoas');
+  try{await db.doc('familias/'+d.frm).delete()}catch(e){fail(e)}}
+});
+document.addEventListener('change',async ev=>{const id=ev.target.dataset?.fn;if(!id)return;const v=ev.target.value.trim();if(!v)return;
+ try{await db.doc('familias/'+id).update({nome:v});toast('Nome guardado')}catch(e){fail(e)}});
+$('fadd').onclick=async()=>{const c=S.fams.reduce((m,f)=>Math.max(m,(f.c??0)+1),0);
+ try{await db.collection('familias').doc('f'+Date.now()).set({nome:'Família '+(S.fams.length+1),c});}catch(e){fail(e)}};
+$('ef').onsubmit=async ev=>{ev.preventDefault();
+ try{await db.doc('evento/info').set({titulo:$('e_t').value.trim(),data:$('e_d').value,hora:$('e_h').value,morada:$('e_m').value.trim(),notas:$('e_n').value.trim()});toast('Detalhes guardados')}catch(e){fail(e)}};
+$('pf').onsubmit=async ev=>{ev.preventDefault();const n=$('pn').value.trim(),f=$('pfam').value;if(!n||!f)return;
+ try{await db.collection('pessoas').add({nome:n,fam:f,tam:$('pt').value,por:me||''});$('pn').value='';$('pn').focus()}catch(e){fail(e)}};
+
+/* ligação */
+(async()=>{
+ user=await claude.use('user');db=await claude.use('db');
+ if(user){try{me=await user.id()}catch(e){};try{owner=!!(await user.isOwner())}catch(e){};try{const w=await user.can('data.write');if(w===false)canW=false}catch(e){}}
+ if(!db){canW=false;$('ev').innerHTML='<span>Abre esta página com sessão iniciada no Claude para veres e editares a lista.</span>';all();return}
+ if(!canW)$('ro').innerHTML='<div class="ro">Estás só a consultar. Pede à Bianca acesso de colaborador para acrescentares coisas.</div>';
+ const tm=setTimeout(()=>toast('A lista está a demorar a carregar…'),10000);
+ const ok=s=>{if(!s.metadata.fromCache)clearTimeout(tm)};
+ const err=()=>{clearTimeout(tm);toast('Não foi possível ligar à lista')};
+ const rows=s=>s.docs.map(d=>({id:d.id,...d.data()}));
+ db.doc('evento/info').onSnapshot(s=>{ok(s);S.ev=s.exists?s.data():{};S.evLoaded=1;renderEv();renderAdm()},err);
+ db.collection('familias').onSnapshot(s=>{ok(s);S.fams=rows(s).sort((a,b)=>(a.c??0)-(b.c??0));all()},err);
+ db.collection('itens').onSnapshot(s=>{ok(s);S.itens=rows(s);renderFams();renderBoard()},err);
+ db.collection('pessoas').onSnapshot(s=>{ok(s);S.pes=rows(s);renderSizes()},err);
+ all();
+})();
+}
+</script>
+</body>
+</html>
